@@ -251,6 +251,78 @@ button{cursor:pointer;border:none;font-family:inherit;font-size:inherit}
 .mbtn-go{background:var(--pink);color:#fff}
 .mbtn-go:hover{filter:brightness(1.1)}
 
+/* POSITION TOGGLE */
+.pos-toggle{display:flex;gap:0;margin-bottom:14px;border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+.pos-btn{
+  flex:1;padding:10px;font-size:13px;font-weight:800;
+  background:var(--bg);color:var(--sub);transition:all .15s;
+  border:none;
+}
+.pos-btn.long.active{background:rgba(0,208,133,.15);color:#00d085;box-shadow:inset 0 0 0 1px rgba(0,208,133,.3)}
+.pos-btn.short.active{background:rgba(255,45,135,.15);color:var(--pink);box-shadow:inset 0 0 0 1px rgba(255,45,135,.3)}
+.pos-btn:hover:not(.active){background:var(--s2);color:var(--text)}
+
+/* POSITION DETAILS */
+.pos-details{display:none;margin-bottom:14px}
+.pos-details.show{display:block}
+.pos-summary{
+  padding:11px 13px;background:var(--bg);border:1px solid var(--border);
+  border-radius:7px;margin-top:10px;
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+}
+.ps-item{}
+.ps-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--sub);margin-bottom:3px}
+.ps-val{font-size:14px;font-weight:800}
+.ps-val.green{color:#00d085}
+.ps-val.pink{color:var(--pink)}
+.ps-val.blue{color:#6b8fff}
+
+/* WALLET MODAL */
+.wallet-modal-bg{
+  display:none;position:fixed;inset:0;z-index:600;
+  background:rgba(0,0,0,.8);backdrop-filter:blur(10px);
+  align-items:center;justify-content:center;padding:20px;
+}
+.wallet-modal-bg.open{display:flex}
+.wallet-modal{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:14px;width:100%;max-width:360px;
+  animation:slideUp .2s ease;
+}
+.wm-header{
+  padding:18px 20px 14px;
+  text-align:center;border-bottom:1px solid var(--border);
+}
+.wm-header h2{font-size:17px;font-weight:900;margin-bottom:4px}
+.wm-header p{font-size:12px;color:var(--sub)}
+.wm-wallets{padding:12px}
+.wm-wallet{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 14px;border-radius:8px;
+  cursor:pointer;transition:background .1s;
+  border:1px solid transparent;
+  margin-bottom:6px;
+}
+.wm-wallet:hover{background:var(--s2);border-color:var(--border)}
+.wm-wallet img{width:32px;height:32px;border-radius:8px;object-fit:contain;background:var(--s2)}
+.wm-wallet-icon{
+  width:32px;height:32px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;background:var(--s2);flex-shrink:0;
+}
+.wm-name{font-size:14px;font-weight:700}
+.wm-status{font-size:11px;color:var(--sub);margin-top:1px}
+.wm-arrow{margin-left:auto;color:var(--dim);font-size:16px}
+.wm-footer{padding:12px 20px 16px;text-align:center}
+.wm-footer p{font-size:11px;color:var(--dim);line-height:1.5}
+.wm-close-btn{
+  margin-top:10px;padding:8px 20px;border-radius:7px;
+  background:var(--bg);border:1px solid var(--border);
+  color:var(--sub);font-size:13px;font-weight:700;
+  transition:all .1s;
+}
+.wm-close-btn:hover{color:var(--text)}
+
 @media(max-width:600px){
   .sidebar{display:none}
   .grid{grid-template-columns:1fr 1fr}
@@ -344,6 +416,54 @@ button{cursor:pointer;border:none;font-family:inherit;font-size:inherit}
   </div>
 </div>
 
+<!-- WALLET MODAL -->
+<div class="wallet-modal-bg" id="walletModal" onclick="if(event.target===this)closeWallet()">
+  <div class="wallet-modal">
+    <div class="wm-header">
+      <h2>Connect Wallet</h2>
+      <p>Select a wallet to continue</p>
+    </div>
+    <div class="wm-wallets">
+      <div class="wm-wallet" onclick="connectWallet('Phantom')">
+        <div class="wm-wallet-icon" style="background:#4e44ce">👻</div>
+        <div>
+          <div class="wm-name">Phantom</div>
+          <div class="wm-status" id="phantomStatus">Detected</div>
+        </div>
+        <div class="wm-arrow">›</div>
+      </div>
+      <div class="wm-wallet" onclick="connectWallet('Solflare')">
+        <div class="wm-wallet-icon" style="background:#fc7227">☀️</div>
+        <div>
+          <div class="wm-name">Solflare</div>
+          <div class="wm-status">Detected</div>
+        </div>
+        <div class="wm-arrow">›</div>
+      </div>
+      <div class="wm-wallet" onclick="connectWallet('Backpack')">
+        <div class="wm-wallet-icon" style="background:#e33e3f">🎒</div>
+        <div>
+          <div class="wm-name">Backpack</div>
+          <div class="wm-status">Detected</div>
+        </div>
+        <div class="wm-arrow">›</div>
+      </div>
+      <div class="wm-wallet" onclick="connectWallet('WalletConnect')">
+        <div class="wm-wallet-icon" style="background:#3b99fc">🔗</div>
+        <div>
+          <div class="wm-name">WalletConnect</div>
+          <div class="wm-status">Scan QR code</div>
+        </div>
+        <div class="wm-arrow">›</div>
+      </div>
+    </div>
+    <div class="wm-footer">
+      <p>By connecting you agree to our Terms of Service and acknowledge you are over 18.</p>
+      <button class="wm-close-btn" onclick="closeWallet()">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <!-- LAUNCH MODAL -->
 <div class="modal-bg" id="modal" onclick="if(event.target===this)closeModal()">
   <div class="modal">
@@ -352,10 +472,14 @@ button{cursor:pointer;border:none;font-family:inherit;font-size:inherit}
       <button class="mh-close" onclick="closeModal()">×</button>
     </div>
     <div class="mb">
+
+      <!-- STEP 1: TOKEN -->
       <div class="mfield">
         <label>Token address or ticker</label>
-        <input type="text" placeholder="e.g. BONK or DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" id="tokenInput">
+        <input type="text" placeholder="e.g. BONK or DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" id="tokenInput" oninput="onTokenInput()">
       </div>
+
+      <!-- STEP 2: MARKET CONFIG -->
       <div class="mfield">
         <label>Market description</label>
         <textarea placeholder="Describe this market for traders..."></textarea>
@@ -364,7 +488,7 @@ button{cursor:pointer;border:none;font-family:inherit;font-size:inherit}
         <label>Max leverage — <span id="levLbl">10x</span></label>
         <div class="mslider">
           <input type="range" min="2" max="20" value="10" style="--p:44%"
-            oninput="this.style.setProperty('--p',((this.value-2)/18*100)+'%');document.getElementById('levLbl').textContent=this.value+'x';document.getElementById('levVal').textContent=this.value+'x'">
+            oninput="this.style.setProperty('--p',((this.value-2)/18*100)+'%');document.getElementById('levLbl').textContent=this.value+'x';updateSummary()">
           <div class="mslider-val" id="levVal">10x</div>
         </div>
       </div>
@@ -372,48 +496,187 @@ button{cursor:pointer;border:none;font-family:inherit;font-size:inherit}
         <label>Creator fee — <span id="feeLbl">0.10%</span></label>
         <div class="mslider">
           <input type="range" min="1" max="100" value="10" style="--p:9%"
-            oninput="this.style.setProperty('--p',((this.value-1)/99*100)+'%');document.getElementById('feeLbl').textContent=(this.value/100).toFixed(2)+'%';document.getElementById('feeVal2').textContent=(this.value/100).toFixed(2)+'%'">
-          <div class="mslider-val" id="feeVal2">0.10%</div>
+            oninput="this.style.setProperty('--p',((this.value-1)/99*100)+'%');document.getElementById('feeLbl').textContent=(this.value/100).toFixed(2)+'%'">
+          <div class="mslider-val">0.10%</div>
         </div>
       </div>
+
+      <!-- STEP 3: YOUR OPENING POSITION -->
+      <div class="mfield">
+        <label>Your opening position (optional)</label>
+        <div class="pos-toggle">
+          <button class="pos-btn long active" id="btnLong" onclick="setPos('long')">↑ Long</button>
+          <button class="pos-btn short" id="btnShort" onclick="setPos('short')">↓ Short</button>
+          <button class="pos-btn" id="btnNone" onclick="setPos('none')" style="flex:.6">Skip</button>
+        </div>
+        <div class="pos-details show" id="posDetails">
+          <div class="mfield" style="margin-bottom:8px">
+            <label>Collateral (USDC)</label>
+            <input type="number" placeholder="100" min="10" id="collateralInput" oninput="updateSummary()" value="100">
+          </div>
+          <div class="mfield" style="margin-bottom:8px">
+            <label>Position leverage — <span id="posLevLbl">5x</span></label>
+            <div class="mslider">
+              <input type="range" min="1" max="20" value="5" style="--p:21%"
+                oninput="this.style.setProperty('--p',((this.value-1)/19*100)+'%');document.getElementById('posLevLbl').textContent=this.value+'x';updateSummary()">
+              <div class="mslider-val" id="posLevVal">5x</div>
+            </div>
+          </div>
+          <div class="pos-summary">
+            <div class="ps-item">
+              <div class="ps-label">Direction</div>
+              <div class="ps-val green" id="sumDir">Long ↑</div>
+            </div>
+            <div class="ps-item">
+              <div class="ps-label">Size</div>
+              <div class="ps-val blue" id="sumSize">$500</div>
+            </div>
+            <div class="ps-item">
+              <div class="ps-label">Collateral</div>
+              <div class="ps-val" id="sumColl">$100</div>
+            </div>
+            <div class="ps-item">
+              <div class="ps-label">Liq. Price Est.</div>
+              <div class="ps-val pink" id="sumLiq">-20%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="mfee">
         <div class="mfee-l">One-time deploy fee</div>
         <div class="mfee-v">1 SOL</div>
       </div>
       <div class="mbtns">
         <button class="mbtn mbtn-cancel" onclick="closeModal()">Cancel</button>
-        <button class="mbtn mbtn-go" onclick="handleDeploy()">Deploy market →</button>
+        <button class="mbtn mbtn-go" id="deployBtn" onclick="handleDeploy()">Deploy market →</button>
       </div>
     </div>
   </div>
 </div>
 
 <script>
-function openModal(){document.getElementById('modal').classList.add('open')}
+// ── WALLET STATE ─────────────────────────────────────────
+let wallet = null;
+
+function openWallet(){
+  // Try Phantom directly first
+  if(window.solana && window.solana.isPhantom){
+    connectWallet('Phantom');
+  } else {
+    document.getElementById('walletModal').classList.add('open');
+  }
+}
+function closeWallet(){document.getElementById('walletModal').classList.remove('open')}
+
+async function connectWallet(name){
+  closeWallet();
+  try {
+    let pubkey = null;
+    if(name==='Phantom' && window.solana?.isPhantom){
+      const resp = await window.solana.connect();
+      pubkey = resp.publicKey.toString();
+    } else if(name==='Solflare' && window.solflare){
+      await window.solflare.connect();
+      pubkey = window.solflare.publicKey.toString();
+    } else {
+      // Wallet not installed — show install prompt
+      if(confirm(`${name} not detected. Open ${name} website?`)){
+        const urls={Phantom:'https://phantom.app',Solflare:'https://solflare.com',Backpack:'https://backpack.app',WalletConnect:'https://walletconnect.com'};
+        window.open(urls[name],'_blank');
+      }
+      return;
+    }
+    if(pubkey){
+      wallet = {name, pubkey};
+      const short = pubkey.slice(0,4)+'...'+pubkey.slice(-4);
+      // Update all wallet buttons
+      document.querySelectorAll('.tb-btn.tb-blue').forEach(b=>{
+        b.textContent = short;
+        b.style.background = 'var(--s2)';
+        b.style.border = '1px solid var(--border)';
+        b.style.color = 'var(--text)';
+      });
+    }
+  } catch(e){
+    if(e.code !== 4001) console.error(e); // 4001 = user rejected
+  }
+}
+
+// ── MODAL ─────────────────────────────────────────────────
+function openModal(){
+  if(!wallet){
+    if(confirm('Connect your wallet first to launch a market.')){
+      openWallet();
+    }
+    return;
+  }
+  document.getElementById('modal').classList.add('open');
+}
 function closeModal(){document.getElementById('modal').classList.remove('open')}
 
-function handleDeploy(){
-  const tok = document.getElementById('tokenInput').value.trim();
-  if(!tok){document.getElementById('tokenInput').focus();return;}
-  alert('Connect your wallet to deploy.\n\nToken: ' + tok);
+// ── POSITION LOGIC ────────────────────────────────────────
+let posDir = 'long';
+
+function setPos(dir){
+  posDir = dir;
+  document.getElementById('btnLong').classList.toggle('active', dir==='long');
+  document.getElementById('btnShort').classList.toggle('active', dir==='short');
+  document.getElementById('btnNone').classList.toggle('active', dir==='none');
+  document.getElementById('posDetails').classList.toggle('show', dir!=='none');
+  updateSummary();
 }
 
-function filterCards(){
-  // search is ready for when real data loads
+function updateSummary(){
+  const lev = parseInt(document.querySelector('#posDetails input[type=range]').value)||5;
+  const coll = parseFloat(document.getElementById('collateralInput').value)||100;
+  const size = coll * lev;
+  const liqPct = Math.round(100/lev * 0.9);
+  document.getElementById('posLevLbl').textContent = lev+'x';
+  document.getElementById('posLevVal').textContent = lev+'x';
+  document.getElementById('sumDir').textContent = posDir==='long' ? 'Long ↑' : 'Short ↓';
+  document.getElementById('sumDir').className = 'ps-val '+(posDir==='long'?'green':'pink');
+  document.getElementById('sumSize').textContent = '$'+size.toLocaleString();
+  document.getElementById('sumColl').textContent = '$'+coll.toLocaleString();
+  document.getElementById('sumLiq').textContent = '-'+liqPct+'%';
 }
+
+function onTokenInput(){}
+
+// ── DEPLOY ────────────────────────────────────────────────
+function handleDeploy(){
+  if(!wallet){ openWallet(); return; }
+  const tok = document.getElementById('tokenInput').value.trim();
+  if(!tok){ document.getElementById('tokenInput').focus(); return; }
+  const hasPos = posDir !== 'none';
+  const coll = document.getElementById('collateralInput').value;
+  const lev = document.querySelector('#posDetails input[type=range]').value;
+  let msg = `Deploy market for: ${tok}\nDeploy fee: 1 SOL`;
+  if(hasPos) msg += `\n\nOpening position:\nDirection: ${posDir.toUpperCase()}\nCollateral: $${coll}\nLeverage: ${lev}x\nSize: $${parseFloat(coll)*parseInt(lev)}`;
+  alert(msg + '\n\n(Wallet signing coming with mainnet launch)');
+}
+
+// ── FILTERS ───────────────────────────────────────────────
+function filterCards(){}
 function setTab(el){
   document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('on'));
   el.classList.add('on');
 }
 
-// keyboard shortcut
+// Wire wallet buttons
+document.querySelectorAll('.tb-btn.tb-blue').forEach(b=>b.addEventListener('click', openWallet));
+
+// Keyboard
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape')closeModal();
+  if(e.key==='Escape'){closeModal();closeWallet();}
   if((e.metaKey||e.ctrlKey)&&e.key==='k'){
     e.preventDefault();
     document.getElementById('searchInput').focus();
   }
 });
+
+// Init summary
+updateSummary();
 </script>
 </body>
 </html>
