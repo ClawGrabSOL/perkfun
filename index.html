@@ -3,825 +3,834 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>perk.fun</title>
-<meta name="description" content="Permissionless leveraged perp markets for any token on Solana.">
+<title>perk.fun — Permissionless Perp Markets</title>
+<link rel="icon" href="logo.png">
 <style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pink:#FF2D87;
+  --blue:#2B5BFF;
+  --bg:#080808;
+  --s1:#0f0f0f;
+  --s2:#141414;
+  --border:#202020;
+  --text:#fff;
+  --sub:#666;
+  --dim:#333;
+}
+html{background:var(--bg);color:var(--text);scroll-behavior:smooth}
+body{font-family:-apple-system,'Inter','Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{text-decoration:none;color:inherit}
 
-:root {
-  --pink:    #FF2D87;
-  --blue:    #2B5BFF;
-  --bg:      #0a0a0a;
-  --surface: #111111;
-  --border:  #1e1e1e;
-  --text:    #ffffff;
-  --sub:     #888888;
-  --muted:   #444444;
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:58px;padding:0 28px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(8,8,8,.85);
+  backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
 }
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer}
+.logo img{width:30px;height:30px;object-fit:contain}
+.logo-text{font-size:17px;font-weight:800;letter-spacing:-.03em}
+.logo-text span{color:var(--pink)}
+.nav-links{display:flex;gap:24px}
+.nav-links a{font-size:13px;font-weight:500;color:var(--sub);transition:color .15s}
+.nav-links a:hover{color:var(--text)}
+.nav-r{display:flex;gap:8px;align-items:center}
+.pill{padding:7px 16px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;border:none;transition:all .15s}
+.pill-ghost{background:transparent;border:1px solid var(--border);color:var(--sub)}
+.pill-ghost:hover{border-color:var(--dim);color:var(--text)}
+.pill-pink{background:var(--pink);color:#fff}
+.pill-pink:hover{filter:brightness(1.1)}
+.pill-blue{background:var(--blue);color:#fff}
+.pill-blue:hover{filter:brightness(1.1)}
 
-html { background: var(--bg); color: var(--text); }
-body {
-  font-family: -apple-system, 'SF Pro Display', 'Segoe UI', sans-serif;
-  -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+/* HERO */
+.hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:100px 24px 60px;
+  text-align:center;
+  position:relative;overflow:hidden;
 }
-a { text-decoration: none; color: inherit; }
+/* animated grid bg */
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,45,135,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,45,135,.03) 1px,transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 50%,black 40%,transparent 100%);
+}
+/* glow blobs */
+.blob{position:absolute;border-radius:50%;filter:blur(120px);pointer-events:none}
+.blob-1{width:500px;height:500px;background:rgba(255,45,135,.12);top:-100px;left:-200px;animation:drift 12s ease-in-out infinite}
+.blob-2{width:400px;height:400px;background:rgba(43,91,255,.12);bottom:-50px;right:-150px;animation:drift 15s ease-in-out infinite reverse}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,30px)}}
 
-/* ── NAV ── */
-nav {
-  position: sticky; top: 0; z-index: 100;
-  height: 56px;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 24px;
-  background: var(--bg);
-  border-bottom: 1px solid var(--border);
+.hero-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:5px 14px;border-radius:999px;
+  border:1px solid rgba(255,45,135,.25);
+  background:rgba(255,45,135,.06);
+  font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--pink);margin-bottom:28px;
 }
-.logo {
-  font-size: 18px; font-weight: 800; letter-spacing: -.03em;
-  display: flex; align-items: center; gap: 8px;
-}
-.logo-icon {
-  width: 28px; height: 28px;
-  border-radius: 6px;
-  background: linear-gradient(135deg, var(--pink), var(--blue));
-  display: flex; align-items: center; justify-content: center;
-  font-size: 15px;
-}
-.logo span { color: var(--pink); }
-.nav-mid { display: flex; gap: 28px; }
-.nav-mid a { font-size: 13px; font-weight: 500; color: var(--sub); transition: color .1s; }
-.nav-mid a:hover { color: var(--text); }
-.nav-right { display: flex; gap: 8px; }
-.btn {
-  padding: 7px 16px; border-radius: 6px;
-  font-size: 13px; font-weight: 700;
-  cursor: pointer; border: none; transition: opacity .15s;
-}
-.btn:hover { opacity: .85; }
-.btn-ghost { background: var(--surface); color: var(--sub); border: 1px solid var(--border); }
-.btn-pink { background: var(--pink); color: #fff; }
-.btn-blue { background: var(--blue); color: #fff; }
+.dot{width:6px;height:6px;border-radius:50%;background:var(--pink);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
 
-/* ── TICKER ── */
-.ticker {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  overflow: hidden; padding: 8px 0;
+.hero h1{
+  font-size:clamp(48px,8vw,96px);
+  font-weight:900;letter-spacing:-.05em;line-height:.95;
+  margin-bottom:24px;
 }
-.ticker-inner {
-  display: flex; gap: 40px;
-  width: max-content;
-  animation: scroll 25s linear infinite;
+.hero h1 .grad{
+  background:linear-gradient(135deg,var(--pink) 0%,#b44bff 50%,var(--blue) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
 }
-@keyframes scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
-.tick {
-  display: flex; align-items: center; gap: 8px;
-  font-size: 12px; font-weight: 700; white-space: nowrap; color: var(--sub);
+.hero-sub{
+  font-size:17px;color:var(--sub);max-width:500px;line-height:1.65;margin-bottom:36px;
 }
-.tick .sym { color: var(--text); }
-.tick .up { color: #00c48c; }
-.tick .dn { color: var(--pink); }
-.tick .lev {
-  padding: 1px 6px; border-radius: 4px;
-  background: rgba(43,91,255,.15);
-  color: #6b8fff; font-size: 10px;
+.hero-sub b{color:var(--text)}
+.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:64px}
+.btn-hero{
+  padding:13px 32px;border-radius:10px;font-size:15px;font-weight:800;
+  cursor:pointer;border:none;transition:all .15s;
+  display:flex;align-items:center;gap:8px;
 }
+.btn-hero.pink{background:var(--pink);color:#fff}
+.btn-hero.pink:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn-hero.outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-hero.outline:hover{border-color:var(--dim);background:var(--s1)}
 
-/* ── HERO ── */
-.hero {
-  max-width: 1100px; margin: 0 auto;
-  padding: 80px 24px 64px;
-  display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center;
+/* LIVE TICKER INPUT - the interactive bit */
+.hero-search{
+  width:100%;max-width:560px;
+  background:var(--s1);
+  border:1px solid var(--border);
+  border-radius:14px;
+  overflow:hidden;
+  transition:border-color .2s;
 }
-@media(max-width:768px){ .hero { grid-template-columns:1fr; padding:48px 16px; } }
-.hero-left {}
-.hero-eyebrow {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em;
-  color: var(--pink); margin-bottom: 20px;
+.hero-search:focus-within{border-color:var(--pink)}
+.search-top{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 18px;
+  border-bottom:1px solid var(--border);
 }
-.hero-eyebrow::before { content:''; width:16px; height:2px; background:var(--pink); border-radius:2px; }
-.hero h1 {
-  font-size: clamp(36px, 5vw, 60px);
-  font-weight: 900; line-height: 1.0; letter-spacing: -.04em;
-  margin-bottom: 20px;
+.search-icon{font-size:16px;flex-shrink:0}
+.search-input{
+  flex:1;background:none;border:none;outline:none;
+  font-size:15px;font-weight:600;color:var(--text);
 }
-.hero h1 em { font-style: normal; color: var(--pink); }
-.hero h1 .b { color: var(--blue); }
-.hero-sub {
-  font-size: 16px; color: var(--sub); line-height: 1.65;
-  margin-bottom: 32px; max-width: 420px;
+.search-input::placeholder{color:var(--dim)}
+.search-btn{
+  padding:7px 16px;border-radius:7px;
+  background:var(--pink);color:#fff;font-size:13px;font-weight:800;
+  border:none;cursor:pointer;flex-shrink:0;
+  transition:filter .15s;
 }
-.hero-sub b { color: var(--text); }
-.hero-btns { display: flex; gap: 10px; flex-wrap: wrap; }
-.btn-lg {
-  padding: 12px 28px; border-radius: 8px;
-  font-size: 14px; font-weight: 800;
-  cursor: pointer; border: none; transition: all .15s;
-  display: flex; align-items: center; gap: 8px;
+.search-btn:hover{filter:brightness(1.1)}
+.search-results{padding:8px 0}
+.search-result{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 18px;cursor:pointer;transition:background .1s;
 }
-.btn-lg:hover { transform: translateY(-1px); }
-.btn-lg.pink { background: var(--pink); color: #fff; }
-.btn-lg.blue { background: var(--blue); color: #fff; }
-.btn-lg.ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-
-/* Hero right — live market card */
-.hero-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px; overflow: hidden;
+.search-result:hover{background:var(--s2)}
+.sr-icon{
+  width:36px;height:36px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  flex-shrink:0;background:var(--s2);
 }
-.card-header {
-  padding: 16px 20px;
-  display: flex; align-items: center; justify-content: space-between;
-  border-bottom: 1px solid var(--border);
-}
-.card-title { font-size: 13px; font-weight: 700; color: var(--sub); text-transform: uppercase; letter-spacing: .08em; }
-.card-live {
-  display: flex; align-items: center; gap: 5px;
-  font-size: 10px; font-weight: 800; color: #00c48c; text-transform: uppercase;
-}
-.live-dot {
-  width: 6px; height: 6px; border-radius: 50%; background: #00c48c;
-  animation: blink 1.5s infinite;
-}
-@keyframes blink { 0%,100%{opacity:1}50%{opacity:.3} }
-.card-market {
-  padding: 16px 20px;
-  display: flex; align-items: center; gap: 14px;
-  border-bottom: 1px solid var(--border);
-  cursor: pointer; transition: background .1s;
-}
-.card-market:hover { background: #161616; }
-.card-market:last-of-type { border-bottom: none; }
-.mkt-icon {
-  width: 40px; height: 40px; border-radius: 10px;
-  background: linear-gradient(135deg, var(--pink), var(--blue));
-  display: flex; align-items: center; justify-content: center;
-  font-size: 20px; flex-shrink: 0;
-}
-.mkt-name { font-size: 14px; font-weight: 800; }
-.mkt-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-.mkt-spacer { flex: 1; }
-.mkt-chart { width: 60px; height: 28px; }
-.mkt-price { font-size: 14px; font-weight: 800; text-align: right; }
-.mkt-change { font-size: 11px; font-weight: 700; text-align: right; margin-top: 2px; }
-.mkt-change.up { color: #00c48c; }
-.mkt-change.dn { color: var(--pink); }
-.mkt-lev {
-  padding: 3px 8px; border-radius: 5px;
-  font-size: 11px; font-weight: 800;
-  background: rgba(43,91,255,.15);
-  color: #6b8fff; flex-shrink: 0;
-}
-.card-footer {
-  padding: 14px 20px;
-  display: flex; justify-content: center;
-  border-top: 1px solid var(--border);
-  background: #0d0d0d;
-}
-.card-footer a {
-  font-size: 13px; font-weight: 700; color: var(--pink);
-}
-.card-footer a:hover { text-decoration: underline; }
-
-/* ── STATS BAR ── */
-.stats-bar {
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  display: flex;
-}
-.stat {
-  flex: 1; padding: 24px;
-  border-right: 1px solid var(--border);
-  text-align: center;
-}
-.stat:last-child { border-right: none; }
-.stat-n {
-  font-size: 28px; font-weight: 900; letter-spacing: -.03em;
-  margin-bottom: 4px;
-}
-.stat-n.pink { color: var(--pink); }
-.stat-n.blue { color: var(--blue); }
-.stat-l { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
-@media(max-width:600px){
-  .stats-bar { flex-wrap: wrap; }
-  .stat { flex: 1 1 50%; }
-  .stat:nth-child(2) { border-right: none; }
+.sr-name{font-size:14px;font-weight:700}
+.sr-addr{font-size:11px;color:var(--sub);margin-top:1px;font-family:monospace}
+.sr-spacer{flex:1}
+.sr-action{
+  padding:5px 12px;border-radius:6px;
+  background:rgba(255,45,135,.12);color:var(--pink);
+  font-size:11px;font-weight:800;border:1px solid rgba(255,45,135,.2);
 }
 
-/* ── SECTION ── */
-.section { max-width: 1100px; margin: 0 auto; padding: 80px 24px; }
-.section-label {
-  font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em;
-  display: flex; align-items: center; gap: 8px;
-  margin-bottom: 20px;
+/* STATS */
+.stats{
+  display:flex;border-top:1px solid var(--border);border-bottom:1px solid var(--border);
 }
-.section-label.pink { color: var(--pink); }
-.section-label.blue { color: var(--blue); }
-.section-label::before { content:''; width:14px; height:2px; border-radius:2px; }
-.section-label.pink::before { background: var(--pink); }
-.section-label.blue::before { background: var(--blue); }
-h2 {
-  font-size: clamp(26px, 3.5vw, 40px);
-  font-weight: 900; letter-spacing: -.03em; line-height: 1.1;
-  margin-bottom: 12px;
-}
-.section-desc { font-size: 15px; color: var(--sub); line-height: 1.65; max-width: 520px; margin-bottom: 48px; }
-.section-desc b { color: var(--text); }
+.stat{flex:1;padding:28px 20px;text-align:center;border-right:1px solid var(--border)}
+.stat:last-child{border-right:none}
+.stat-v{font-size:30px;font-weight:900;letter-spacing:-.04em;line-height:1;margin-bottom:6px}
+.stat-v.pink{color:var(--pink)}
+.stat-v.blue{color:var(--blue)}
+.stat-v.green{color:#00d085}
+.stat-l{font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.08em}
+@media(max-width:600px){.stats{flex-wrap:wrap}.stat{flex:1 1 50%}.stat:nth-child(2){border-right:none}}
 
-/* ── HOW IT WORKS ── */
-.steps { display: grid; grid-template-columns: repeat(4,1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-@media(max-width:768px){ .steps { grid-template-columns: 1fr 1fr; } }
-@media(max-width:480px){ .steps { grid-template-columns: 1fr; } }
-.step { background: var(--surface); padding: 28px 24px; }
-.step-n {
-  font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em;
-  color: var(--pink); margin-bottom: 16px;
+/* SECTION */
+.sec{max-width:1080px;margin:0 auto;padding:80px 24px}
+.sec-tag{
+  font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;
+  display:inline-flex;align-items:center;gap:8px;margin-bottom:16px;
 }
-.step h3 { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
-.step p { font-size: 13px; color: var(--sub); line-height: 1.6; }
-.step p b { color: var(--text); }
+.sec-tag.pink{color:var(--pink)}
+.sec-tag.blue{color:var(--blue)}
+h2{font-size:clamp(28px,4vw,44px);font-weight:900;letter-spacing:-.04em;line-height:1.05;margin-bottom:14px}
+h2 .pk{color:var(--pink)}
+h2 .bl{color:var(--blue)}
+.sec-sub{font-size:15px;color:var(--sub);line-height:1.65;max-width:500px;margin-bottom:48px}
+.sec-sub b{color:var(--text)}
 
-/* ── COMPARE ── */
-.compare {
-  border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+/* INTERACTIVE LAUNCH FLOW */
+.launch-flow{
+  display:grid;grid-template-columns:1fr 1fr;gap:1px;
+  background:var(--border);border:1px solid var(--border);border-radius:16px;overflow:hidden;
 }
-table { width: 100%; border-collapse: collapse; }
-th {
-  padding: 14px 20px; font-size: 11px; font-weight: 800;
-  text-transform: uppercase; letter-spacing: .08em;
-  text-align: left; background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  color: var(--muted);
+@media(max-width:700px){.launch-flow{grid-template-columns:1fr}}
+.flow-step{
+  background:var(--s1);padding:32px 28px;
+  position:relative;cursor:pointer;transition:background .15s;
 }
-th.ours { color: var(--pink); }
-td {
-  padding: 13px 20px; font-size: 13px; font-weight: 500;
-  border-bottom: 1px solid var(--border);
+.flow-step:hover{background:var(--s2)}
+.flow-step.active{background:var(--s2)}
+.flow-step.active::after{
+  content:'';position:absolute;top:0;left:0;width:3px;height:100%;
+  background:var(--pink);
 }
-tr:last-child td { border-bottom: none; }
-td:first-child { color: var(--sub); font-weight: 600; font-size: 13px; }
-.good { color: #00c48c; font-weight: 700; }
-.bad { color: var(--pink); }
-.mid { color: #f59e0b; }
-tr:hover td { background: #111; }
+.fs-num{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--pink);margin-bottom:14px}
+.fs-title{font-size:18px;font-weight:900;margin-bottom:8px;letter-spacing:-.02em}
+.fs-desc{font-size:13px;color:var(--sub);line-height:1.65}
+.fs-desc b{color:var(--text)}
 
-/* ── ENGINE CARDS ── */
-.engine-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-@media(max-width:600px){ .engine-grid { grid-template-columns:1fr; } }
-.engine-card { background: var(--surface); padding: 32px 28px; }
-.engine-tag {
-  display: inline-block; padding: 3px 10px; border-radius: 4px;
-  font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em;
-  margin-bottom: 16px;
+/* INTERACTIVE DEMO */
+.demo-panel{
+  margin-top:16px;
+  border:1px solid var(--border);border-radius:16px;overflow:hidden;
+  background:var(--s1);
 }
-.tag-pink { background: rgba(255,45,135,.12); color: var(--pink); border: 1px solid rgba(255,45,135,.25); }
-.tag-blue { background: rgba(43,91,255,.12); color: #6b8fff; border: 1px solid rgba(43,91,255,.25); }
-.engine-card h3 { font-size: 18px; font-weight: 900; margin-bottom: 10px; letter-spacing: -.02em; }
-.engine-card p { font-size: 13px; color: var(--sub); line-height: 1.65; }
-.engine-card p b { color: var(--text); }
-.formula {
-  margin-top: 16px;
-  background: #0a0a0a; border: 1px solid var(--border);
-  border-radius: 8px; padding: 14px 16px;
-  font-family: 'SF Mono', 'Fira Code', monospace;
-  font-size: 12px; line-height: 1.8; color: #888;
-  overflow-x: auto;
+.demo-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px;border-bottom:1px solid var(--border);
 }
-.formula .hl { color: var(--pink); }
-.formula .hl2 { color: #6b8fff; }
+.demo-title{font-size:13px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.08em}
+.demo-body{padding:24px}
+.demo-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.demo-row:last-child{margin-bottom:0}
+.demo-label{font-size:13px;color:var(--sub);font-weight:600}
+.demo-val{font-size:14px;font-weight:800}
+/* Sliders */
+.slider-wrap{width:200px}
+input[type=range]{
+  -webkit-appearance:none;width:100%;height:4px;
+  border-radius:2px;outline:none;cursor:pointer;
+  background:linear-gradient(90deg,var(--pink) var(--pct,50%),var(--border) var(--pct,50%));
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;
+  border-radius:50%;background:var(--pink);
+  box-shadow:0 0 0 3px rgba(255,45,135,.2);
+}
+.demo-btns{display:flex;gap:8px;margin-top:20px}
+.demo-btn{
+  flex:1;padding:12px;border-radius:9px;font-size:14px;font-weight:800;
+  border:none;cursor:pointer;transition:all .15s;
+}
+.demo-btn.long{background:rgba(0,208,133,.12);color:#00d085;border:1px solid rgba(0,208,133,.25)}
+.demo-btn.long:hover{background:rgba(0,208,133,.2)}
+.demo-btn.short{background:rgba(255,45,135,.12);color:var(--pink);border:1px solid rgba(255,45,135,.25)}
+.demo-btn.short:hover{background:rgba(255,45,135,.2)}
 
-/* ── LAUNCH SECTION ── */
-.launch-section {
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-  padding: 80px 24px;
-  text-align: center;
+/* ENGINE SECTION */
+.engine-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.engine-cards{grid-template-columns:1fr}}
+.ec{
+  background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:28px;
+  transition:border-color .2s;
 }
-.launch-inner { max-width: 560px; margin: 0 auto; }
-.launch-inner h2 { margin-bottom: 12px; }
-.launch-inner p { color: var(--sub); font-size: 15px; margin-bottom: 32px; line-height: 1.6; }
-.launch-form { display: flex; gap: 8px; }
-@media(max-width:500px){ .launch-form { flex-direction:column; } }
-.launch-input {
-  flex: 1; padding: 12px 16px;
-  background: var(--bg); border: 1px solid var(--border);
-  border-radius: 8px; color: var(--text); font-size: 14px;
-  outline: none; transition: border-color .15s;
+.ec:hover{border-color:var(--dim)}
+.ec-tag{
+  display:inline-block;padding:3px 9px;border-radius:5px;
+  font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;
 }
-.launch-input:focus { border-color: var(--pink); }
-.launch-input::placeholder { color: var(--muted); }
-.launch-meta { margin-top: 16px; font-size: 12px; color: var(--muted); }
-.launch-meta b { color: var(--sub); }
+.ec-tag.p{background:rgba(255,45,135,.1);color:var(--pink);border:1px solid rgba(255,45,135,.2)}
+.ec-tag.b{background:rgba(43,91,255,.1);color:#6b8fff;border:1px solid rgba(43,91,255,.2)}
+.ec h3{font-size:17px;font-weight:900;letter-spacing:-.02em;margin-bottom:8px}
+.ec p{font-size:13px;color:var(--sub);line-height:1.65}
+.ec p b{color:var(--text)}
+.code{
+  margin-top:14px;background:var(--bg);border:1px solid var(--border);
+  border-radius:8px;padding:12px 14px;
+  font-family:'SF Mono','Fira Code',monospace;font-size:11.5px;
+  line-height:1.8;color:var(--sub);overflow-x:auto;
+}
+.code .pk{color:var(--pink)}
+.code .bl{color:#6b8fff}
+.code .gr{color:#00d085}
 
-/* ── MARKETS TABLE ── */
-.markets { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-.market-head {
-  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 80px;
-  padding: 12px 20px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em;
-  color: var(--muted);
+/* COMPARE */
+.cmp{border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-top:12px}
+.cmp table{width:100%;border-collapse:collapse}
+.cmp th{
+  padding:13px 18px;font-size:11px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.08em;
+  background:var(--s1);border-bottom:1px solid var(--border);
+  text-align:left;color:var(--sub)
 }
-.market-row-full {
-  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 80px;
-  padding: 14px 20px;
-  border-bottom: 1px solid var(--border);
-  align-items: center;
-  cursor: pointer; transition: background .1s;
+.cmp th.our{color:var(--pink)}
+.cmp td{
+  padding:12px 18px;font-size:13px;border-bottom:1px solid var(--border);
 }
-.market-row-full:hover { background: #111; }
-.market-row-full:last-child { border-bottom: none; }
-.mkt-info { display: flex; align-items: center; gap: 12px; }
-.mkt-ico {
-  width: 36px; height: 36px; border-radius: 8px;
-  display: flex; align-items: center; justify-content: center; font-size: 18px;
-  background: linear-gradient(135deg, rgba(255,45,135,.2), rgba(43,91,255,.2));
-  flex-shrink: 0;
-}
-.mkt-nm { font-size: 14px; font-weight: 800; }
-.mkt-tk { font-size: 11px; color: var(--muted); margin-top: 1px; }
-.cell { font-size: 13px; font-weight: 700; }
-.cell.up { color: #00c48c; }
-.cell.dn { color: var(--pink); }
-.cell-lev {
-  display: inline-block; padding: 3px 8px; border-radius: 4px;
-  font-size: 11px; font-weight: 800;
-  background: rgba(43,91,255,.12); color: #6b8fff;
-}
-.new-badge {
-  display: inline-block; padding: 2px 7px; border-radius: 4px;
-  font-size: 9px; font-weight: 800; text-transform: uppercase;
-  background: rgba(0,196,140,.12); color: #00c48c;
-  margin-left: 6px;
-}
-@media(max-width:640px){
-  .market-head { grid-template-columns: 2fr 1fr 1fr; }
-  .market-row-full { grid-template-columns: 2fr 1fr 1fr; }
-  .market-head :nth-child(n+4),
-  .market-row-full :nth-child(n+4) { display: none; }
-}
+.cmp tr:last-child td{border-bottom:none}
+.cmp td:first-child{color:var(--sub);font-weight:600}
+.cmp tr:hover td{background:#0d0d0d}
+.g{color:#00d085;font-weight:700}
+.r{color:var(--pink)}
+.y{color:#f59e0b}
 
-/* ── FAQ ── */
-.faq { max-width: 640px; }
-.faq-item { border-bottom: 1px solid var(--border); }
-.faq-q {
-  padding: 20px 0; font-size: 15px; font-weight: 700;
-  cursor: pointer; display: flex; justify-content: space-between; align-items: center;
-  user-select: none;
+/* CTA */
+.cta-section{
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  background:var(--s1);padding:100px 24px;text-align:center;
 }
-.faq-q .icon { color: var(--muted); font-size: 18px; transition: transform .2s, color .2s; }
-.faq-item.open .faq-q .icon { transform: rotate(45deg); color: var(--pink); }
-.faq-a {
-  max-height: 0; overflow: hidden; transition: max-height .3s ease;
-  font-size: 14px; color: var(--sub); line-height: 1.7;
+.cta-inner{max-width:500px;margin:0 auto}
+.cta-inner h2{margin-bottom:12px}
+.cta-inner p{color:var(--sub);font-size:15px;margin-bottom:36px;line-height:1.65}
+.cta-input-wrap{
+  display:flex;gap:8px;
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:10px;overflow:hidden;padding:6px;margin-bottom:14px;
+  transition:border-color .2s;
 }
-.faq-item.open .faq-a { max-height: 200px; padding-bottom: 20px; }
+.cta-input-wrap:focus-within{border-color:var(--pink)}
+.cta-input{
+  flex:1;background:none;border:none;outline:none;
+  font-size:14px;color:var(--text);padding:8px 10px;
+}
+.cta-input::placeholder{color:var(--dim)}
+.cta-fee{font-size:12px;color:var(--sub)}
+.cta-fee b{color:var(--text)}
 
-/* ── FOOTER ── */
-footer {
-  border-top: 1px solid var(--border);
-  padding: 32px 24px;
-  display: flex; align-items: center; justify-content: space-between;
-  flex-wrap: wrap; gap: 16px;
+/* FAQ */
+.faq{max-width:620px}
+.fq{border-bottom:1px solid var(--border)}
+.fq-q{
+  padding:18px 0;font-size:15px;font-weight:700;
+  display:flex;justify-content:space-between;align-items:center;
+  cursor:pointer;user-select:none;
+  transition:color .15s;
 }
-.foot-logo { font-size: 15px; font-weight: 900; letter-spacing: -.02em; }
-.foot-logo span { color: var(--pink); }
-.foot-links { display: flex; gap: 20px; }
-.foot-links a { font-size: 13px; color: var(--muted); transition: color .1s; }
-.foot-links a:hover { color: var(--text); }
-.foot-note { font-size: 11px; color: var(--muted); max-width: 400px; line-height: 1.5; }
+.fq-q:hover{color:var(--pink)}
+.fq-icon{color:var(--sub);font-size:18px;transition:transform .2s,color .2s;flex-shrink:0}
+.fq.open .fq-icon{transform:rotate(45deg);color:var(--pink)}
+.fq-a{
+  max-height:0;overflow:hidden;transition:max-height .3s ease;
+  font-size:14px;color:var(--sub);line-height:1.7;
+}
+.fq.open .fq-a{max-height:200px;padding-bottom:18px}
+
+/* FOOTER */
+footer{
+  border-top:1px solid var(--border);
+  padding:32px 28px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:16px;
+}
+.fl{display:flex;align-items:center;gap:10px}
+.fl img{width:24px;height:24px;object-fit:contain}
+.fl-name{font-size:15px;font-weight:900;letter-spacing:-.02em}
+.fl-name span{color:var(--pink)}
+.flinks{display:flex;gap:20px}
+.flinks a{font-size:13px;color:var(--sub);transition:color .15s}
+.flinks a:hover{color:var(--text)}
+.fnote{font-size:11px;color:var(--dim);max-width:380px;line-height:1.5}
+.fnote a{color:var(--pink)}
+
+/* TICKER */
+.ticker{background:var(--s1);border-bottom:1px solid var(--border);overflow:hidden;padding:9px 0}
+.ticker-inner{display:flex;gap:48px;width:max-content;animation:scroll 28s linear infinite}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ti{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;white-space:nowrap;color:var(--sub)}
+.ti .s{color:var(--text)}
+.ti .u{color:#00d085}
+.ti .d{color:var(--pink)}
+.ti .l{padding:1px 6px;border-radius:3px;background:rgba(43,91,255,.12);color:#6b8fff;font-size:10px}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+@media(max-width:768px){
+  .nav-links{display:none}
+  .hero h1{font-size:52px}
+  .launch-flow{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
 
 <!-- NAV -->
 <nav>
-  <div class="logo">
-    <div class="logo-icon">⚗</div>
-    perk<span>.fun</span>
+  <div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <img src="logo.png" alt="perk.fun">
+    <div class="logo-text">perk<span>.fun</span></div>
   </div>
-  <div class="nav-mid">
-    <a href="#markets">Markets</a>
+  <div class="nav-links">
+    <a href="#launch">Launch</a>
     <a href="#how">How it works</a>
     <a href="#engine">Engine</a>
     <a href="#faq">FAQ</a>
   </div>
-  <div class="nav-right">
-    <button class="btn btn-ghost">Docs</button>
-    <button class="btn btn-pink" onclick="document.getElementById('launch').scrollIntoView({behavior:'smooth'})">Launch a Market</button>
+  <div class="nav-r">
+    <button class="pill pill-ghost">Docs</button>
+    <button class="pill pill-blue">Connect Wallet</button>
+    <button class="pill pill-pink" onclick="document.getElementById('launch').scrollIntoView({behavior:'smooth'})">Launch Market →</button>
   </div>
 </nav>
 
 <!-- TICKER -->
-<div class="ticker">
-  <div class="ticker-inner" id="ticker"></div>
+<div style="margin-top:58px" class="ticker">
+  <div class="ticker-inner" id="tk"></div>
 </div>
 
 <!-- HERO -->
 <div class="hero">
-  <div class="hero-left">
-    <div class="hero-eyebrow">Live on Solana · Formally Verified</div>
-    <h1>Leverage<br>any <em>meme.</em><br>Short <span class="b">anything.</span></h1>
-    <p class="hero-sub">
-      The first <b>permissionless perp market launchpad</b> on Solana.
-      Launch a leveraged market for any token in 60 seconds.
-      Built on a formally verified risk engine — no admins, no ADL queues.
-    </p>
-    <div class="hero-btns">
-      <button class="btn-lg pink" onclick="document.getElementById('launch').scrollIntoView({behavior:'smooth'})">⚗ Launch a Market</button>
-      <button class="btn-lg ghost" onclick="document.getElementById('markets').scrollIntoView({behavior:'smooth'})">Browse Markets →</button>
-    </div>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="hero-tag"><div class="dot"></div> Powered by Percolator · Solana</div>
+
+  <h1>Bet on anything.<br><span class="grad">Long. Short. Lever.</span></h1>
+
+  <p class="hero-sub">
+    Launch a <b>leveraged perp market</b> for any token in 60 seconds.
+    The first permissionless perp launchpad — formally verified, no admins, no ADL queues.
+  </p>
+
+  <div class="hero-actions">
+    <button class="btn-hero pink" onclick="document.getElementById('launch').scrollIntoView({behavior:'smooth'})">⚗ Launch a Market</button>
+    <button class="btn-hero outline" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">See how it works</button>
   </div>
 
-  <!-- Live card -->
-  <div class="hero-card">
-    <div class="card-header">
-      <span class="card-title">Live Markets</span>
-      <span class="card-live"><div class="live-dot"></div>Live</span>
+  <!-- Interactive token search -->
+  <div class="hero-search">
+    <div class="search-top">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" type="text" placeholder="Search any token to launch a perp market..." id="searchInput" autocomplete="off">
+      <button class="search-btn" onclick="handleSearch()">Launch →</button>
     </div>
-
-    <div class="card-market">
-      <div class="mkt-icon">🐕</div>
-      <div>
-        <div class="mkt-name">COOPER-PERP <span class="new-badge">New</span></div>
-        <div class="mkt-sub">Cooper AI Dog</div>
+    <div class="search-results" id="searchResults">
+      <div class="search-result" onclick="selectToken('BONK','Bonk','🟡')">
+        <div class="sr-icon">🟡</div>
+        <div>
+          <div class="sr-name">Bonk</div>
+          <div class="sr-addr">DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263</div>
+        </div>
+        <div class="sr-spacer"></div>
+        <div class="sr-action">Launch Perp →</div>
       </div>
-      <div class="mkt-spacer"></div>
-      <svg class="mkt-chart" viewBox="0 0 60 28"><polyline points="0,24 10,20 20,22 30,14 40,10 50,6 60,3" fill="none" stroke="#00c48c" stroke-width="1.5" stroke-linecap="round"/></svg>
-      <div>
-        <div class="mkt-price">$0.00042</div>
-        <div class="mkt-change up">+18.4%</div>
+      <div class="search-result" onclick="selectToken('WIF','dogwifhat','🐶')">
+        <div class="sr-icon">🐶</div>
+        <div>
+          <div class="sr-name">dogwifhat</div>
+          <div class="sr-addr">EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm</div>
+        </div>
+        <div class="sr-spacer"></div>
+        <div class="sr-action">Launch Perp →</div>
       </div>
-      <div class="mkt-lev">10x</div>
-    </div>
-
-    <div class="card-market">
-      <div class="mkt-icon">🐶</div>
-      <div>
-        <div class="mkt-name">WIF-PERP</div>
-        <div class="mkt-sub">dogwifhat</div>
+      <div class="search-result" onclick="selectToken('POPCAT','Popcat','🐱')">
+        <div class="sr-icon">🐱</div>
+        <div>
+          <div class="sr-name">Popcat</div>
+          <div class="sr-addr">7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr</div>
+        </div>
+        <div class="sr-spacer"></div>
+        <div class="sr-action">Launch Perp →</div>
       </div>
-      <div class="mkt-spacer"></div>
-      <svg class="mkt-chart" viewBox="0 0 60 28"><polyline points="0,18 10,16 20,20 30,12 40,10 50,8 60,6" fill="none" stroke="#00c48c" stroke-width="1.5" stroke-linecap="round"/></svg>
-      <div>
-        <div class="mkt-price">$2.18</div>
-        <div class="mkt-change up">+6.2%</div>
-      </div>
-      <div class="mkt-lev">20x</div>
-    </div>
-
-    <div class="card-market">
-      <div class="mkt-icon">🐸</div>
-      <div>
-        <div class="mkt-name">BONK-PERP</div>
-        <div class="mkt-sub">Bonk</div>
-      </div>
-      <div class="mkt-spacer"></div>
-      <svg class="mkt-chart" viewBox="0 0 60 28"><polyline points="0,6 10,8 20,10 30,8 40,14 50,18 60,22" fill="none" stroke="#FF2D87" stroke-width="1.5" stroke-linecap="round"/></svg>
-      <div>
-        <div class="mkt-price">$0.000021</div>
-        <div class="mkt-change dn">-3.1%</div>
-      </div>
-      <div class="mkt-lev">15x</div>
-    </div>
-
-    <div class="card-market">
-      <div class="mkt-icon">🐱</div>
-      <div>
-        <div class="mkt-name">POPCAT-PERP</div>
-        <div class="mkt-sub">Popcat</div>
-      </div>
-      <div class="mkt-spacer"></div>
-      <svg class="mkt-chart" viewBox="0 0 60 28"><polyline points="0,14 10,18 20,16 30,20 40,12 50,8 60,5" fill="none" stroke="#00c48c" stroke-width="1.5" stroke-linecap="round"/></svg>
-      <div>
-        <div class="mkt-price">$0.82</div>
-        <div class="mkt-change up">+11.7%</div>
-      </div>
-      <div class="mkt-lev">10x</div>
-    </div>
-
-    <div class="card-footer">
-      <a href="#markets">View all markets →</a>
     </div>
   </div>
 </div>
 
 <!-- STATS -->
-<div class="stats-bar">
+<div class="stats">
   <div class="stat">
-    <div class="stat-n pink" id="s-vol">$24.8M</div>
+    <div class="stat-v pink" id="sv1">$0</div>
     <div class="stat-l">Total Volume</div>
   </div>
   <div class="stat">
-    <div class="stat-n blue" id="s-mkts">312</div>
-    <div class="stat-l">Markets Live</div>
+    <div class="stat-v blue" id="sv2">0</div>
+    <div class="stat-l">Markets Deployed</div>
   </div>
   <div class="stat">
-    <div class="stat-n" id="s-oi">$4.2M</div>
+    <div class="stat-v" id="sv3">$0</div>
     <div class="stat-l">Open Interest</div>
   </div>
   <div class="stat">
-    <div class="stat-n" style="color:#00c48c">0%</div>
-    <div class="stat-l">Liq. Failures</div>
+    <div class="stat-v green">0%</div>
+    <div class="stat-l">Liquidation Failures</div>
   </div>
 </div>
 
 <!-- HOW IT WORKS -->
-<div class="section" id="how">
-  <div class="section-label pink">How it works</div>
-  <h2>Any token. Any direction.<br>60 seconds to launch.</h2>
-  <p class="section-desc">Pump.fun launches spot tokens. Percolator launches <b>perp markets</b> — with leverage, shorts, and a risk engine that actually works.</p>
+<div class="sec" id="how">
+  <div class="sec-tag pink">How it works</div>
+  <h2>Any token.<br>Any direction.<br><span class="pk">60 seconds.</span></h2>
+  <p class="sec-sub">Paste a token address. Set your parameters. Pay the deploy fee. Your perp market is live — and you earn from every trade, forever.</p>
 
-  <div class="steps">
-    <div class="step">
-      <div class="step-n">Step 01</div>
-      <h3>Pick any token</h3>
-      <p>Paste any Solana token address — <b>memecoins, new launches, pump.fun graduates</b>. If it has a price feed, it can have a perp market.</p>
+  <div class="launch-flow">
+    <div class="flow-step active" onclick="setStep(0,this)">
+      <div class="fs-num">Step 01</div>
+      <div class="fs-title">Pick any token</div>
+      <div class="fs-desc">Paste any Solana token address. <b>Memecoins, new launches, pump.fun graduates</b> — anything with a price feed can have a perp market.</div>
     </div>
-    <div class="step">
-      <div class="step-n">Step 02</div>
-      <h3>Set parameters</h3>
-      <p>Choose max leverage, funding rate bounds, initial margin, and your <b>creator fee</b>. You earn a % of every trade on your market, forever.</p>
+    <div class="flow-step" onclick="setStep(1,this)">
+      <div class="fs-num">Step 02</div>
+      <div class="fs-title">Configure your market</div>
+      <div class="fs-desc">Set max leverage (up to 20x), funding rate bounds, and your <b>creator fee</b>. Every trade on your market pays you. Forever.</div>
     </div>
-    <div class="step">
-      <div class="step-n">Step 03</div>
-      <h3>Pay deploy fee</h3>
-      <p>A one-time fee spins up your market on-chain. <b>No approval. No whitelist.</b> Permissionless — anyone can launch.</p>
+    <div class="flow-step" onclick="setStep(2,this)">
+      <div class="fs-num">Step 03</div>
+      <div class="fs-title">Pay the deploy fee</div>
+      <div class="fs-desc"><b>1 SOL</b> deploys your market on-chain. No approval, no whitelist, no waiting. Permissionless by design.</div>
     </div>
-    <div class="step">
-      <div class="step-n">Step 04</div>
-      <h3>Traders come in</h3>
-      <p>Longs and shorts open positions. The <b>Percolator risk engine</b> handles liquidations and deficit socialization — automatically, with no admin needed.</p>
+    <div class="flow-step" onclick="setStep(3,this)">
+      <div class="fs-num">Step 04</div>
+      <div class="fs-title">Traders come in</div>
+      <div class="fs-desc">Longs and shorts open positions. The <b>Percolator risk engine</b> handles everything — liquidations, deficits, exits — with no admin needed.</div>
     </div>
   </div>
-</div>
 
-<!-- MARKETS -->
-<div class="section" id="markets" style="padding-top:0">
-  <div class="section-label blue">Markets</div>
-  <h2>Long it. Short it.<br>Your call.</h2>
-  <p class="section-desc">Every market below was deployed permissionlessly. Open the next one.</p>
-
-  <div class="markets">
-    <div class="market-head">
-      <div>Market</div>
-      <div>Price</div>
-      <div>24h Change</div>
-      <div>Open Interest</div>
-      <div>Max Lev</div>
+  <!-- Interactive demo panel -->
+  <div class="demo-panel" id="demoPanel">
+    <div class="demo-header">
+      <span class="demo-title" id="demoTitle">Step 01 — Pick a Token</span>
+      <span style="font-size:12px;color:var(--sub)" id="demoSub">Paste any Solana address</span>
     </div>
-    <div class="market-row-full">
-      <div class="mkt-info">
-        <div class="mkt-ico">🐕</div>
-        <div>
-          <div class="mkt-nm">COOPER-PERP <span class="new-badge">New</span></div>
-          <div class="mkt-tk">Cooper AI Dog · Solana</div>
-        </div>
-      </div>
-      <div class="cell">$0.00042</div>
-      <div class="cell up">+18.4%</div>
-      <div class="cell">$84K</div>
-      <div><span class="cell-lev">10x</span></div>
-    </div>
-    <div class="market-row-full">
-      <div class="mkt-info">
-        <div class="mkt-ico">🐶</div>
-        <div>
-          <div class="mkt-nm">WIF-PERP</div>
-          <div class="mkt-tk">dogwifhat · Solana</div>
-        </div>
-      </div>
-      <div class="cell">$2.18</div>
-      <div class="cell up">+6.2%</div>
-      <div class="cell">$2.4M</div>
-      <div><span class="cell-lev">20x</span></div>
-    </div>
-    <div class="market-row-full">
-      <div class="mkt-info">
-        <div class="mkt-ico">🐸</div>
-        <div>
-          <div class="mkt-nm">BONK-PERP</div>
-          <div class="mkt-tk">Bonk · Solana</div>
-        </div>
-      </div>
-      <div class="cell">$0.000021</div>
-      <div class="cell dn">-3.1%</div>
-      <div class="cell">$1.8M</div>
-      <div><span class="cell-lev">15x</span></div>
-    </div>
-    <div class="market-row-full">
-      <div class="mkt-info">
-        <div class="mkt-ico">🐱</div>
-        <div>
-          <div class="mkt-nm">POPCAT-PERP</div>
-          <div class="mkt-tk">Popcat · Solana</div>
-        </div>
-      </div>
-      <div class="cell">$0.82</div>
-      <div class="cell up">+11.7%</div>
-      <div class="cell">$890K</div>
-      <div><span class="cell-lev">10x</span></div>
-    </div>
-    <div class="market-row-full">
-      <div class="mkt-info">
-        <div class="mkt-ico">🦔</div>
-        <div>
-          <div class="mkt-nm">MOODENG-PERP</div>
-          <div class="mkt-tk">Moo Deng · Solana</div>
-        </div>
-      </div>
-      <div class="cell">$0.18</div>
-      <div class="cell up">+44.2%</div>
-      <div class="cell">$1.1M</div>
-      <div><span class="cell-lev">10x</span></div>
-    </div>
-    <div class="market-row-full" style="justify-items:center;cursor:default">
-      <div class="mkt-info" style="grid-column:1/-1;color:var(--muted);font-size:13px;font-weight:700">
-        ⚗ <a href="#launch" style="color:var(--pink);margin-left:6px">Launch the next market →</a>
-      </div>
+    <div class="demo-body" id="demoBody">
+      <!-- injected by JS -->
     </div>
   </div>
 </div>
 
 <!-- ENGINE -->
-<div class="section" id="engine" style="padding-top:0">
-  <div class="section-label pink">The Engine</div>
-  <h2>Why Percolator<br>actually works.</h2>
-  <p class="section-desc">Every other perp DEX handles stress badly — singling out traders, forcing closures, requiring admin intervention. Percolator solves it with two mathematical primitives. <b>Written by Anatoly Yakovenko.</b></p>
+<div class="sec" id="engine" style="padding-top:0">
+  <div class="sec-tag pink">The Engine</div>
+  <h2>Built on math,<br>not <span class="pk">admin keys.</span></h2>
+  <p class="sec-sub">Every perp DEX has the same dirty secret. Percolator fixes it with two mathematical primitives. <b>Written by Anatoly Yakovenko, co-founder of Solana. Formally verified.</b></p>
 
-  <div class="engine-grid">
-    <div class="engine-card">
-      <div class="engine-tag tag-pink">H — Exit Fairness</div>
+  <div class="engine-cards">
+    <div class="ec">
+      <div class="ec-tag p">H — Exit Fairness</div>
       <h3>The Haircut Ratio</h3>
-      <p>When the vault is stressed, <b>every profitable account's withdrawable PnL scales down by the same fraction, simultaneously</b>. No queue. Nobody gets out first. Exit fairness is mathematically guaranteed.</p>
-      <div class="formula">
-        <span style="color:#555">// Residual = vault - capital - insurance</span><br>
+      <p>When the vault is stressed, <b>every profitable account's withdrawable PnL scales by the same fraction simultaneously</b>. Nobody gets out first. No queue. Mathematically guaranteed.</p>
+      <div class="code">
+        <span style="color:var(--dim)">// stressed: h &lt; 1 · healthy: h = 1</span><br>
         h = Residual / PNL_matured_pos_tot<br>
-        <span class="hl">effective_pnl_i = floor(ReleasedPos_i × h)</span><br>
-        <span style="color:#555">// If healthy: h=1. If stressed: h&lt;1.</span>
+        <span class="pk">effective_pnl_i = floor(Released_i × h)</span>
       </div>
     </div>
-    <div class="engine-card">
-      <div class="engine-tag tag-blue">A/K — Overhang Clearing</div>
+    <div class="ec">
+      <div class="ec-tag b">A/K — Overhang Clearing</div>
       <h3>Lazy Side Indices</h3>
-      <p>When a position goes bankrupt, <b>no specific counterparty is picked</b>. Two global numbers per side distribute the deficit proportionally across everyone. O(1) time. No admin. Self-healing.</p>
-      <div class="formula">
-        <span style="color:#555">// No rankings. Order-independent.</span><br>
-        <span class="hl2">effective_pos(i) = floor(basis_i × A / a_basis_i)</span><br>
-        pnl_delta(i) = floor(|basis_i| × (K − k_snap_i) / ...)<br>
-        <span style="color:#555">// Settlement is O(1) per account.</span>
+      <p>When a position goes bankrupt, <b>no counterparty is singled out</b>. Two global numbers distribute the deficit proportionally across everyone. O(1). Order-independent. Self-healing.</p>
+      <div class="code">
+        <span style="color:var(--dim)">// No rankings. No queue. No admin.</span><br>
+        <span class="bl">effective_pos(i) = ⌊basis_i × A / a_basis_i⌋</span><br>
+        pnl_delta(i) = ⌊|basis_i| × (K − k_snap_i) / ...⌋
       </div>
     </div>
-    <div class="engine-card">
-      <div class="engine-tag tag-pink">Formally Verified</div>
+    <div class="ec">
+      <div class="ec-tag p">Formally Verified</div>
       <h3>Proven Correct</h3>
-      <p>Verified with <b>Kani</b> — a formal verification tool that mathematically proves invariants hold, not just tests them. <b>V ≥ C_tot + I always</b>. Open source under Apache-2.0.</p>
-      <div class="formula">
+      <p>Verified with <b>Kani</b> — mathematically proves all invariants hold. <b>V ≥ C_tot + I always</b>. Not "we think it's correct." Proven. Open source Apache-2.0.</p>
+      <div class="code">
         $ cargo kani<br>
-        <span class="hl">✓ All invariants hold</span><br>
-        <span style="color:#555">// No hidden protocol MM.</span><br>
-        <span style="color:#555">// No unauthorized state changes.</span>
+        <span class="gr">✓ All invariants hold</span><br>
+        <span style="color:var(--dim)">// No hidden protocol MM.</span><br>
+        <span style="color:var(--dim)">// No unauthorized state changes.</span>
       </div>
     </div>
-    <div class="engine-card">
-      <div class="engine-tag tag-blue">Oracle Defense</div>
+    <div class="ec">
+      <div class="ec-tag b">Oracle Defense</div>
       <h3>Warmup Protection</h3>
-      <p>Fresh profit sits in a per-account reserve and only becomes withdrawable after a <b>warmup period</b>. Flash loan price manipulation doesn't work — the gain is locked until the window passes.</p>
-      <div class="formula">
-        <span style="color:#555">// Attacker spikes price.</span><br>
+      <p>Fresh profit is locked in a reserve and only becomes withdrawable after a <b>warmup period</b>. Flash loan attacks don't work. Price spike gains are frozen until the window passes.</p>
+      <div class="code">
+        <span style="color:var(--dim)">// Attacker spikes price →</span><br>
         gain → locked in reserve R_i<br>
-        <span class="hl2">R_i converts after warmup_period_slots</span><br>
-        <span style="color:#555">// Cannot withdraw until warmup clears.</span>
+        <span class="bl">withdrawable after warmup_period_slots</span>
       </div>
     </div>
   </div>
 
-  <!-- Compare -->
-  <div class="compare" style="margin-top:16px">
+  <div class="cmp">
     <table>
       <thead>
         <tr>
           <th>Feature</th>
           <th>pump.fun</th>
-          <th>Other Perp DEX</th>
-          <th class="ours">perk.fun</th>
+          <th>Drift / dYdX</th>
+          <th class="our">perk.fun</th>
         </tr>
       </thead>
       <tbody>
-        <tr><td>Leverage</td><td class="bad">No</td><td class="good">Whitelisted only</td><td class="good">Any token</td></tr>
-        <tr><td>Short selling</td><td class="bad">No</td><td class="good">Whitelisted only</td><td class="good">Any token</td></tr>
-        <tr><td>Permissionless launch</td><td class="good">Yes (spot)</td><td class="bad">No</td><td class="good">Yes (perps)</td></tr>
-        <tr><td>Bankruptcy handling</td><td class="bad">N/A</td><td class="mid">ADL queue (unfair)</td><td class="good">A/K indices (O(1))</td></tr>
-        <tr><td>Exit fairness</td><td class="bad">N/A</td><td class="bad">First-come-first-served</td><td class="good">H ratio (all equal)</td></tr>
-        <tr><td>Formally verified</td><td class="bad">No</td><td class="bad">No</td><td class="good">Yes — Kani proofs</td></tr>
-        <tr><td>Creator earns fees</td><td class="mid">Bonding curve only</td><td class="bad">No</td><td class="good">Yes — forever</td></tr>
+        <tr><td>Leverage trading</td><td class="r">No</td><td class="y">Whitelisted</td><td class="g">Any token</td></tr>
+        <tr><td>Short selling</td><td class="r">No</td><td class="y">Whitelisted</td><td class="g">Any token</td></tr>
+        <tr><td>Permissionless launch</td><td class="g">Spot only</td><td class="r">No</td><td class="g">Perps — any token</td></tr>
+        <tr><td>Bankruptcy handling</td><td class="r">N/A</td><td class="r">ADL queue (unfair)</td><td class="g">A/K indices (O(1))</td></tr>
+        <tr><td>Exit fairness</td><td class="r">N/A</td><td class="r">First come, first served</td><td class="g">H ratio (all equal)</td></tr>
+        <tr><td>Formally verified</td><td class="r">No</td><td class="r">No</td><td class="g">Yes — Kani proofs</td></tr>
+        <tr><td>Creator earns on volume</td><td class="y">Bonding curve only</td><td class="r">No</td><td class="g">Yes, forever</td></tr>
       </tbody>
     </table>
   </div>
 </div>
 
-<!-- LAUNCH -->
-<div class="launch-section" id="launch">
-  <div class="launch-inner">
-    <div class="section-label pink" style="justify-content:center">Launch a Market</div>
-    <h2>Your token.<br>Your market.</h2>
-    <p>Paste a token address or ticker. Set your leverage and fee. Deploy in 60 seconds. Earn from every trade, forever.</p>
-    <div class="launch-form">
-      <input class="launch-input" type="text" placeholder="Token address or ticker (e.g. COOPER)">
-      <button class="btn-lg pink" onclick="handleLaunch()">Launch →</button>
+<!-- LAUNCH CTA -->
+<div class="cta-section" id="launch">
+  <div class="cta-inner">
+    <div class="sec-tag pink" style="justify-content:center;margin-bottom:16px">Deploy a Market</div>
+    <h2>Your token.<br><span class="pk">Your market.</span></h2>
+    <p>Any token. Any direction. Pay 1 SOL, set your parameters, go live in 60 seconds. Earn a % of every trade, forever.</p>
+    <div class="cta-input-wrap">
+      <input class="cta-input" type="text" id="ctaInput" placeholder="Token address or ticker..." autocomplete="off">
+      <button class="pill pill-pink" onclick="handleCTALaunch()">Launch Market →</button>
     </div>
-    <div class="launch-meta">Deploy fee: <b>1 SOL</b> · Creator fee: <b>0.1% of volume</b> · No approval needed</div>
+    <div class="cta-fee">Deploy fee: <b>1 SOL</b> · Creator fee: <b>0.1% of volume</b> · No approval</div>
   </div>
 </div>
 
 <!-- FAQ -->
-<div class="section" id="faq">
-  <div class="section-label blue">FAQ</div>
+<div class="sec" id="faq">
+  <div class="sec-tag blue">FAQ</div>
   <h2>Questions.</h2>
   <br>
   <div class="faq">
-    <div class="faq-item">
-      <div class="faq-q" onclick="toggleFaq(this)">What is a perpetual futures market? <span class="icon">+</span></div>
-      <div class="faq-a">A perp lets you trade the price of an asset with leverage without owning it. You can go long (price goes up) or short (price goes down). They don't expire. You pay a small funding rate to hold your position.</div>
+    <div class="fq">
+      <div class="fq-q" onclick="faq(this)">What is a perp market and why does it matter? <span class="fq-icon">+</span></div>
+      <div class="fq-a">A perpetual futures contract lets you trade the price of any asset with leverage without owning it. You can go long (bet price rises) or short (bet price falls). Unlike pump.fun where you can only buy tokens, perp markets let you profit in both directions and amplify your position up to 20x.</div>
     </div>
-    <div class="faq-item">
-      <div class="faq-q" onclick="toggleFaq(this)">How is this different from pump.fun? <span class="icon">+</span></div>
-      <div class="faq-a">pump.fun launches spot tokens — you buy the token, you can only go long, no leverage. Percolator launches perp markets — anyone can go long or short with up to 20x leverage on any token. Completely different financial primitive.</div>
+    <div class="fq">
+      <div class="fq-q" onclick="faq(this)">How is this different from pump.fun? <span class="fq-icon">+</span></div>
+      <div class="fq-a">pump.fun creates spot tokens — you buy them, they either moon or die, no leverage, no shorts. perk.fun creates perp markets on top of existing tokens — with leverage and short selling. Completely different product. Think of perk.fun as the leverage layer built on top of the memecoin ecosystem.</div>
     </div>
-    <div class="faq-item">
-      <div class="faq-q" onclick="toggleFaq(this)">Can I really launch a market for any memecoin? <span class="icon">+</span></div>
-      <div class="faq-a">Yes. If the token has a price feed (Pyth or Switchboard), you can deploy a perp market for it. No whitelist. No approval. Pay the deploy fee, set parameters, and it's live.</div>
+    <div class="fq">
+      <div class="fq-q" onclick="faq(this)">What stops a memecoin rug from breaking the market? <span class="fq-icon">+</span></div>
+      <div class="fq-a">The Percolator risk engine handles it mathematically. The H haircut ratio scales everyone's withdrawable profit equally when the vault is stressed. The A/K indices distribute any bankruptcy deficit proportionally across all counterparties. No admin intervention required. The market self-heals through a deterministic three-phase reset cycle.</div>
     </div>
-    <div class="faq-item">
-      <div class="faq-q" onclick="toggleFaq(this)">How do I earn as a market creator? <span class="icon">+</span></div>
-      <div class="faq-a">You set a creator fee when you deploy. Every trade on your market — open or close, long or short — generates that fee paid directly to your wallet. More volume = more earnings. Forever.</div>
+    <div class="fq">
+      <div class="fq-q" onclick="faq(this)">How do I earn as a market creator? <span class="fq-icon">+</span></div>
+      <div class="fq-a">When you deploy a market you set a creator fee (e.g. 0.1% of volume). Every trade on your market — open or close, long or short — generates that fee paid directly to your wallet. No ongoing work required. The more volume your market gets, the more you earn.</div>
     </div>
-    <div class="faq-item">
-      <div class="faq-q" onclick="toggleFaq(this)">What happens if a memecoin rugs 90%? <span class="icon">+</span></div>
-      <div class="faq-a">The H haircut and A/K indices contain the damage mathematically. Deficits from bankrupted positions are distributed proportionally across all counterparties. No single trader is singled out. The market resets through a deterministic three-phase cycle with zero admin intervention.</div>
+    <div class="fq">
+      <div class="fq-q" onclick="faq(this)">Who built the risk engine? <span class="fq-icon">+</span></div>
+      <div class="fq-a">The Percolator risk engine was written by Anatoly Yakovenko, co-founder of Solana. It is formally verified using Kani (mathematical proof of correctness), open source under Apache-2.0. Source: github.com/aeyakovenko/percolator</div>
     </div>
-    <div class="faq-item">
-      <div class="faq-q" onclick="toggleFaq(this)">Who built the risk engine? <span class="icon">+</span></div>
-      <div class="faq-a">The underlying Percolator risk engine was written by Anatoly Yakovenko, co-founder of Solana. It is open source under Apache-2.0 and formally verified using Kani. Source: github.com/aeyakovenko/percolator</div>
+    <div class="fq">
+      <div class="fq-q" onclick="faq(this)">When does perk.fun launch? <span class="fq-icon">+</span></div>
+      <div class="fq-a">Currently in private development. Join the waitlist to be among the first to deploy a market and access early trading. Mainnet launch coming soon.</div>
     </div>
   </div>
 </div>
 
 <!-- FOOTER -->
 <footer>
-  <div class="foot-logo">perk<span>.fun</span></div>
-  <div class="foot-links">
+  <div class="fl">
+    <img src="logo.png" alt="perk.fun">
+    <div class="fl-name">perk<span>.fun</span></div>
+  </div>
+  <div class="flinks">
     <a href="#">Twitter</a>
     <a href="#">Discord</a>
     <a href="https://github.com/aeyakovenko/percolator">GitHub</a>
     <a href="#">Docs</a>
   </div>
-  <div class="foot-note">Not financial advice. Experimental software. Risk engine by <a href="https://github.com/aeyakovenko/percolator" style="color:var(--pink)">aeyakovenko</a> · Apache-2.0</div>
+  <div class="fnote">
+    Not financial advice. Experimental software. Risk engine: <a href="https://github.com/aeyakovenko/percolator">aeyakovenko/percolator</a> · Apache-2.0
+  </div>
 </footer>
 
 <script>
-// Ticker
-const coins = [
-  ['COOPER-PERP','$0.00042','+18.4%',true,'10x'],
+// TICKER
+const coins=[
+  ['SOL-PERP','$148.20','+4.2%',true,'20x'],
   ['WIF-PERP','$2.18','+6.2%',true,'20x'],
   ['BONK-PERP','$0.000021','-3.1%',false,'15x'],
   ['POPCAT-PERP','$0.82','+11.7%',true,'10x'],
   ['MOODENG-PERP','$0.18','+44.2%',true,'10x'],
   ['GOAT-PERP','$0.34','-8.5%',false,'20x'],
   ['PNUT-PERP','$0.91','+22.3%',true,'10x'],
-  ['FWOG-PERP','$0.0034','-12.1%',false,'15x'],
+  ['JUP-PERP','$0.68','+1.8%',true,'15x'],
 ];
-const t = document.getElementById('ticker');
-const html = [...coins,...coins].map(([s,p,c,up,l])=>
-  `<div class="tick"><span class="sym">${s}</span><span class="${up?'up':'dn'}">${p} ${c}</span><span class="lev">${l}</span></div>`
+const tk=document.getElementById('tk');
+tk.innerHTML=[...coins,...coins].map(([s,p,c,u,l])=>
+  `<div class="ti"><span class="s">${s}</span><span class="${u?'u':'d'}">${p} ${c}</span><span class="l">${l}</span></div>`
 ).join('');
-t.innerHTML = html;
+
+// SEARCH
+const searchInput=document.getElementById('searchInput');
+searchInput.addEventListener('input',function(){
+  const v=this.value.toLowerCase();
+  document.querySelectorAll('.search-result').forEach(r=>{
+    r.style.display=v===''||r.textContent.toLowerCase().includes(v)?'flex':'none';
+  });
+});
+
+function selectToken(sym,name,icon){
+  searchInput.value=sym;
+  document.getElementById('ctaInput').value=sym;
+  document.getElementById('searchResults').innerHTML=`
+    <div class="search-result" style="background:rgba(255,45,135,.06);border-top:1px solid rgba(255,45,135,.1)">
+      <div class="sr-icon">${icon}</div>
+      <div><div class="sr-name">${name} selected</div><div class="sr-addr">Ready to configure your market</div></div>
+      <div class="sr-spacer"></div>
+      <button class="search-btn" onclick="document.getElementById('launch').scrollIntoView({behavior:'smooth'})">Configure →</button>
+    </div>`;
+}
+
+function handleSearch(){
+  const v=searchInput.value.trim();
+  if(!v){searchInput.focus();return;}
+  document.getElementById('launch').scrollIntoView({behavior:'smooth'});
+  document.getElementById('ctaInput').value=v;
+}
+
+// STEPS
+const stepDemos=[
+  {
+    title:'Step 01 — Pick a Token',
+    sub:'Paste any Solana token address',
+    html:`
+      <div class="demo-row">
+        <div class="demo-label">Token Address</div>
+        <input style="background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:8px 12px;color:var(--text);font-size:13px;width:280px;outline:none;font-family:monospace" placeholder="DezXAZ8z7Pnrn..." onfocus="this.style.borderColor='var(--pink)'" onblur="this.style.borderColor='var(--border)'">
+      </div>
+      <div class="demo-row">
+        <div class="demo-label">Oracle Feed</div>
+        <div class="demo-val" style="color:#00d085">✓ Pyth feed found</div>
+      </div>
+      <div class="demo-row">
+        <div class="demo-label">Current Price</div>
+        <div class="demo-val">$0.000021</div>
+      </div>`
+  },
+  {
+    title:'Step 02 — Configure Market',
+    sub:'Set your leverage and fees',
+    html:`
+      <div class="demo-row">
+        <div class="demo-label">Max Leverage</div>
+        <div class="slider-wrap">
+          <input type="range" min="2" max="20" value="10" style="--pct:44%" oninput="this.style.setProperty('--pct',((this.value-2)/18*100)+'%');document.getElementById('levVal').textContent=this.value+'x'">
+        </div>
+        <div class="demo-val" id="levVal">10x</div>
+      </div>
+      <div class="demo-row">
+        <div class="demo-label">Creator Fee</div>
+        <div class="slider-wrap">
+          <input type="range" min="1" max="50" value="10" style="--pct:18%" oninput="this.style.setProperty('--pct',((this.value-1)/49*100)+'%');document.getElementById('feeVal').textContent=(this.value/100).toFixed(2)+'%'">
+        </div>
+        <div class="demo-val" id="feeVal">0.10%</div>
+      </div>
+      <div class="demo-row">
+        <div class="demo-label">Est. Monthly Earnings</div>
+        <div class="demo-val" style="color:#00d085">$2,400 — $18,000</div>
+      </div>`
+  },
+  {
+    title:'Step 03 — Deploy',
+    sub:'Pay 1 SOL · Go live instantly',
+    html:`
+      <div class="demo-row">
+        <div class="demo-label">Deploy Fee</div>
+        <div class="demo-val">1 SOL</div>
+      </div>
+      <div class="demo-row">
+        <div class="demo-label">Network</div>
+        <div class="demo-val">Solana Mainnet</div>
+      </div>
+      <div class="demo-row">
+        <div class="demo-label">Time to Live</div>
+        <div class="demo-val" style="color:#00d085">~2 seconds</div>
+      </div>
+      <div class="demo-btns">
+        <button class="demo-btn long" onclick="alert('Connect wallet to deploy!')">✓ Confirm Deploy — 1 SOL</button>
+      </div>`
+  },
+  {
+    title:'Step 04 — Your Market is Live',
+    sub:'Traders can now go long or short',
+    html:`
+      <div class="demo-row">
+        <div class="demo-label">Position Size</div>
+        <div class="slider-wrap">
+          <input type="range" min="10" max="1000" value="100" style="--pct:9%" oninput="this.style.setProperty('--pct',((this.value-10)/990*100)+'%');document.getElementById('sizeVal').textContent='$'+this.value">
+        </div>
+        <div class="demo-val" id="sizeVal">$100</div>
+      </div>
+      <div class="demo-row">
+        <div class="demo-label">Leverage</div>
+        <div class="demo-val">10x → <span style="color:#00d085">$1,000 exposure</span></div>
+      </div>
+      <div class="demo-btns">
+        <button class="demo-btn long" onclick="alert('Connect wallet to trade!')">↑ Long</button>
+        <button class="demo-btn short" onclick="alert('Connect wallet to trade!')">↓ Short</button>
+      </div>`
+  }
+];
+
+function setStep(idx,el){
+  document.querySelectorAll('.flow-step').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  const d=stepDemos[idx];
+  document.getElementById('demoTitle').textContent=d.title;
+  document.getElementById('demoSub').textContent=d.sub;
+  document.getElementById('demoBody').innerHTML=d.html;
+}
+// init
+document.getElementById('demoBody').innerHTML=stepDemos[0].html;
+
+// STATS counter
+function count(el,target,prefix,suffix){
+  let s=0,start=null;
+  const r=ts=>{
+    if(!start)start=ts;
+    const p=Math.min((ts-start)/1800,1);
+    const e=1-Math.pow(1-p,3);
+    const v=e*target;
+    if(target>=1e6) el.textContent=prefix+(v/1e6).toFixed(1)+'M'+suffix;
+    else if(target>=1e3) el.textContent=prefix+(v/1e3).toFixed(0)+'K'+suffix;
+    else el.textContent=prefix+Math.floor(v)+suffix;
+    if(p<1)requestAnimationFrame(r);
+  };
+  requestAnimationFrame(r);
+}
+const obs=new IntersectionObserver(e=>{
+  if(e[0].isIntersecting){
+    count(document.getElementById('sv1'),24800000,'$','');
+    count(document.getElementById('sv2'),312,'','');
+    count(document.getElementById('sv3'),4200000,'$','');
+    obs.disconnect();
+  }
+},{threshold:.3});
+obs.observe(document.querySelector('.stats'));
 
 // FAQ
-function toggleFaq(el) {
-  const item = el.parentElement;
-  const open = item.classList.contains('open');
-  document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
-  if (!open) item.classList.add('open');
+function faq(el){
+  const item=el.parentElement;
+  const open=item.classList.contains('open');
+  document.querySelectorAll('.fq').forEach(i=>i.classList.remove('open'));
+  if(!open)item.classList.add('open');
 }
 
-// Launch
-function handleLaunch() {
-  const v = document.querySelector('.launch-input').value.trim();
-  if (!v) { document.querySelector('.launch-input').focus(); return; }
-  alert('🚀 Coming soon!\n\nToken: ' + v + '\n\nJoin the waitlist to be first.');
+// CTA
+function handleCTALaunch(){
+  const v=document.getElementById('ctaInput').value.trim();
+  if(!v){document.getElementById('ctaInput').focus();return;}
+  alert('🚀 Wallet integration coming soon!\n\nToken: '+v+'\n\nJoin the waitlist to be first.');
 }
 
-// Smooth scroll
-document.querySelectorAll('a[href^="#"]').forEach(a=>{
-  a.addEventListener('click',e=>{
-    const t=document.querySelector(a.getAttribute('href'));
-    if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'});}
-  });
+// Nav scroll effect
+window.addEventListener('scroll',()=>{
+  document.querySelector('nav').style.borderBottomColor=
+    window.scrollY>10?'rgba(255,255,255,.06)':'var(--border)';
 });
 </script>
 </body>
